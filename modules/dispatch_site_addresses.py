@@ -1,12 +1,15 @@
 """Read only the Halo site fields needed to plan a dispatch route."""
 
+import asyncio
 from typing import Any
 
-from requests import RequestException
-
-from modules import halopsa
+import httpx
+from bifrost import integrations
 
 SITE_LOOKUP_LIMIT = 20
+SITE_LOOKUP_CONCURRENCY = 4
+SITE_LOOKUP_DEADLINE = 45
+SITE_LOOKUP_ERROR = "Halo site lookup failed. Check the HaloPSA connection."
 
 
 def _join_address(values: list[Any]) -> str:
@@ -42,19 +45,15 @@ def _coordinate(value: Any, bound: int) -> float | None:
     return number if -bound <= number <= bound else None
 
 
-async def _read_site(site_id: int) -> dict[str, Any] | None:
-    try:
-        row = await halopsa.get_site(str(site_id))
-    except halopsa.SDKError as error:
-        if error.status_code == 404:
+async def _read_site(
+    client: httpx.AsyncClient, slots: asyncio.Semaphore, site_id: int
+) -> dict[str, Any] | None:
+    async with slots:
+        response = await client.get(f"Site/{site_id}")
+        if response.status_code == 404:
             return None
-        raise RuntimeError(
-            "Halo site lookup failed. Check the HaloPSA connection."
-        ) from None
-    except RequestException:
-        raise RuntimeError(
-            "Halo site lookup failed. Check the HaloPSA connection."
-        ) from None
+        response.raise_for_status()
+        row = response.json()
     if not isinstance(row, dict) or row.get("id", site_id) != site_id:
         return None
     lat = _coordinate(row.get("geocoord1"), 90)
@@ -80,6 +79,33 @@ async def read_site_addresses(site_ids: list[int]) -> list[dict[str, Any]]:
     ):
         raise ValueError("site_ids entries must be positive Halo site id integers")
 
-    # The generated Halo client performs synchronous HTTP under its async wrapper.
-    sites = [await _read_site(site_id) for site_id in dict.fromkeys(site_ids)]
-    return [site for site in sites if site is not None]
+    if not site_ids:
+        return []
+
+    slots = asyncio.Semaphore(SITE_LOOKUP_CONCURRENCY)
+    try:
+        # Reserve time below the workflow timeout for teardown and its response.
+        async with asyncio.timeout(SITE_LOOKUP_DEADLINE):
+            integration = await integrations.get("HaloPSA")
+            if not integration or not integration.oauth or not integration.oauth.access_token:
+                raise RuntimeError(SITE_LOOKUP_ERROR)
+            config = integration.config or {}
+            base_url = config.get("base_url")
+            if not base_url:
+                raise RuntimeError(SITE_LOOKUP_ERROR)
+
+            async with httpx.AsyncClient(
+                base_url=base_url.rstrip("/") + "/",
+                headers={"Authorization": f"Bearer {integration.oauth.access_token}"},
+                timeout=float(config.get("timeout", 30.0)),
+            ) as client:
+                sites = await asyncio.gather(
+                    *(_read_site(client, slots, site_id) for site_id in dict.fromkeys(site_ids)),
+                    return_exceptions=True,
+                )
+    except (TimeoutError, httpx.HTTPError, ValueError):
+        raise RuntimeError(SITE_LOOKUP_ERROR) from None
+
+    if any(isinstance(site, BaseException) for site in sites):
+        raise RuntimeError(SITE_LOOKUP_ERROR)
+    return [site for site in sites if isinstance(site, dict)]

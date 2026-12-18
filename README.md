@@ -63,11 +63,10 @@ no Google Maps API key.
 
 A Bifrost platform administrator must approve the
 `halo_dispatch_site_addresses` workflow's restricted `integrations.read` and
-`secrets.read` request for PSA Users after deployment. If the analyzer flags
-dynamic lookups in the generated Halo client, review how those lookups resolve
-to the fixed `get_site` call before acknowledging them.
-`get_site` reads the configured HaloPSA connection using its OAuth credential
-and requests only the supplied site IDs.
+`secrets.read` request after installing or updating the Solution. The workflow
+is available to PSA Users and uses the configured HaloPSA OAuth connection to
+read only the supplied site IDs. It makes up to four requests at a time and
+returns an error if the batch exceeds 45 seconds. Reopen the route to retry.
 
 ## Local validation
 
