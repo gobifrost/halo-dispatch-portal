@@ -476,6 +476,22 @@ export interface GetLookupParams {
 }
 
 // ============================================================================
+// Site Address Types (map/routing context)
+// ============================================================================
+
+export interface SiteAddress {
+  site_id: number;
+  name: string;
+  address: string;
+  lat: number | null;
+  lon: number | null;
+}
+
+export interface SiteAddressesResponse {
+  sites: SiteAddress[];
+}
+
+// ============================================================================
 // Enriched Ticket Type (with lookup data populated)
 // ============================================================================
 

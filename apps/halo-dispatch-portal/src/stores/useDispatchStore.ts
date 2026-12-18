@@ -456,6 +456,8 @@ export const useDispatchStore = create<DispatchState>((set, get) => ({
                         colour: updatedAppointment.colour,
                         complete_status: updatedAppointment.complete_status,
                         client_name: updatedAppointment.client_name,
+                        appointmentSiteId: updatedAppointment.appointment_location,
+                        isOnlineMeeting: Boolean(updatedAppointment.online_meeting_url?.trim()),
                         site_name: updatedAppointment.site_name,
                         user_name: updatedAppointment.user_name,
                         appointment_type_name:
@@ -1170,6 +1172,9 @@ export const useDispatchStore = create<DispatchState>((set, get) => ({
                         colour,
                         complete_status: haloApt.complete_status,
                         client_name: haloApt.client_name,
+                        appointmentSiteId: haloApt.appointment_location,
+                        isOnlineMeeting: Boolean(haloApt.online_meeting_url?.trim()),
+                        location: haloApt.appointment_location_name,
                         site_name: haloApt.site_name,
                         user_name: haloApt.user_name,
                         appointment_type_name: haloApt.appointment_type_name,

@@ -10,6 +10,7 @@ import type {
   GetSitesResponse,
   HaloAppointment,
   SearchUsersResponse,
+  SiteAddressesResponse,
   Ticket,
   TicketsResponse,
 } from "@/types/halo";
@@ -25,6 +26,9 @@ export function HaloWorkflowBridge({ children }: { children: ReactNode }) {
   const listAppointments = useWorkflow<HaloAppointment[]>("functions/halo_dispatch.py::list_appointments");
   const searchUsers = useWorkflow<SearchUsersResponse>("functions/halo_dispatch.py::search_users");
   const searchSites = useWorkflow<GetSitesResponse>("functions/halo_dispatch.py::search_sites");
+  const siteAddresses = useWorkflow<SiteAddressesResponse>(
+    "functions/site_addresses.py::site_addresses",
+  );
   const searchCompanies = useWorkflow("functions/halo_dispatch.py::search_companies");
   const saveTicket = useWorkflow<Ticket[]>("functions/halo_dispatch.py::save_ticket");
   const saveAppointment = useWorkflow<HaloAppointment[]>("functions/halo_dispatch.py::save_appointment");
@@ -37,6 +41,7 @@ export function HaloWorkflowBridge({ children }: { children: ReactNode }) {
     listAppointments: listAppointments.run,
     searchUsers: searchUsers.run,
     searchSites: searchSites.run,
+    siteAddresses: siteAddresses.run,
     searchCompanies: searchCompanies.run,
     saveTicket: saveTicket.run,
     saveAppointment: saveAppointment.run,

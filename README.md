@@ -52,6 +52,22 @@ workflow once with its default `cache_type` of `all`. The daily schedule keeps
 reference data fresh afterwards. The portal also refreshes an unresolved
 reference type before continuing, but that does not replace the initial refresh.
 
+## Day route guidance
+
+In the Day calendar, open the route button beside an agent's name to see their
+timed onsite appointments in schedule order. Set the appointment's location to a
+Halo site to include it. The portal uses the site's coordinates when available
+and its street address otherwise. A stop with neither may still offer a
+name-based Maps search. The driving link includes up to five stops and needs
+no Google Maps API key.
+
+A Bifrost platform administrator must approve the
+`halo_dispatch_site_addresses` workflow's restricted `integrations.read` and
+`secrets.read` request after installing or updating the Solution. The workflow
+is available to PSA Users and uses the configured HaloPSA OAuth connection to
+read only the supplied site IDs. It makes up to four requests at a time and
+returns an error if the batch exceeds 45 seconds. Reopen the route to retry.
+
 ## Local validation
 
 Run Python checks against the actual Bifrost SDK in Docker:

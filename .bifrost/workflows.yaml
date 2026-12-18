@@ -48,6 +48,21 @@ workflows:
     category: Halo Dispatch Portal
     access_level: role_based
     role_names: *dispatch_roles
+  c929045e-8017-4b62-8201-3ee81164ae99:
+    id: c929045e-8017-4b62-8201-3ee81164ae99
+    name: halo_dispatch_site_addresses
+    path: functions/site_addresses.py
+    function_name: site_addresses
+    category: Halo Dispatch Portal
+    access_level: role_based
+    role_names: *dispatch_roles
+    timeout_seconds: 60
+    description: Read address and coordinates from HaloPSA for up to 20 sites.
+    requested_permissions:
+      mode: restricted
+      grants:
+      - permission: integrations.read
+      - permission: secrets.read
   f90ec51d-bec3-4e37-b68f-366cb17a3767:
     id: f90ec51d-bec3-4e37-b68f-366cb17a3767
     name: halo_dispatch_search_companies

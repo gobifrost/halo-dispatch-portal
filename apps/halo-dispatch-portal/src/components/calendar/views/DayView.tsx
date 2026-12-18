@@ -5,6 +5,8 @@ import { usePreferencesStore } from '@/stores/preferencesStore';
 import { useConfigStore } from '@/stores/configStore';
 import { UtilizationBar } from '../UtilizationBar';
 import { CalendarColumn } from '../CalendarColumn';
+import { DayRoutePopover } from '../DayRoutePopover';
+import { getRouteVisits } from '@/lib/route-link';
 import { TimeLabelsColumn } from '../TimeLabelsColumn';
 import { AgentAvatar } from '@/components/AgentAvatar';
 import { DEFAULT_CALENDAR_CONFIG } from '@/lib/calendarConfig';
@@ -86,21 +88,27 @@ export function DayView() {
             Resource
           </div>
           {/* Agent Headers */}
-          {visibleAgents.map((agent) => (
-            <div key={agent.id} className="flex-1 border-r p-2">
-              <div className="flex items-center gap-2">
-                <AgentAvatar
-                  agent={agent}
-                  size="sm"
-                  resourceServer={config.resourceServer}
-                />
-                <span className="font-medium text-sm whitespace-nowrap">{agent.name}</span>
-                <div className="flex-1 min-w-0">
-                  <UtilizationBar agentId={agent.id} date={selectedDate} />
+          {visibleAgents.map((agent) => {
+            const routeVisits = getRouteVisits(getAppointmentsForAgent(agent.id));
+            return (
+              <div key={agent.id} className="flex-1 border-r p-2">
+                <div className="flex items-center gap-2">
+                  <AgentAvatar
+                    agent={agent}
+                    size="sm"
+                    resourceServer={config.resourceServer}
+                  />
+                  <span className="font-medium text-sm whitespace-nowrap">{agent.name}</span>
+                  {routeVisits.length > 0 && (
+                    <DayRoutePopover agentName={agent.name} visits={routeVisits} />
+                  )}
+                  <div className="flex-1 min-w-0">
+                    <UtilizationBar agentId={agent.id} date={selectedDate} />
+                  </div>
                 </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
 
         {/* Content Row */}
