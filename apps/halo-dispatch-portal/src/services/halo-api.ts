@@ -19,6 +19,7 @@ import type {
   HaloTicketType,
   SearchUsersParams,
   SearchUsersResponse,
+  SiteAddressesResponse,
   Ticket,
   TicketsResponse,
   ViewFilter,
@@ -34,6 +35,7 @@ interface HaloWorkflowClient {
   listAppointments: WorkflowRun<HaloAppointment[]>;
   searchUsers: WorkflowRun<SearchUsersResponse>;
   searchSites: WorkflowRun<GetSitesResponse>;
+  siteAddresses: WorkflowRun<SiteAddressesResponse>;
   searchCompanies: WorkflowRun;
   saveTicket: WorkflowRun<Ticket[]>;
   saveAppointment: WorkflowRun<HaloAppointment[]>;
@@ -191,6 +193,10 @@ export async function getSites(params: GetSitesParams = {}): Promise<GetSitesRes
 
 export async function searchCompanies(search = "", pageNo = 1, pageSize = 100) {
   return workflows().searchCompanies({ search, page_no: pageNo, page_size: pageSize });
+}
+
+export async function getSiteAddresses(siteIds: number[]): Promise<SiteAddressesResponse> {
+  return workflows().siteAddresses({ site_ids: siteIds });
 }
 
 export async function createOrUpdateTicket(ticketData: CreateTicketPayload): Promise<Ticket[]> {

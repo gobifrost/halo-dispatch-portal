@@ -5,6 +5,7 @@ METHOD_TO_MODULE = {
     "create_tickets": "tickets",
     "delete_appointment": "appointment",
     "get_appointment": "appointment",
+    "get_site": "site",
     "get_tickets": "tickets",
     "get_view_lists": "viewlists",
     "list_agents": "agent",

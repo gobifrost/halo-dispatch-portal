@@ -57,6 +57,8 @@ export interface Appointment {
   colour?: string; // Hex color code
   complete_status?: number; // 0 = completed, -1 = not completed
   client_name?: string;
+  appointmentSiteId?: number;
+  isOnlineMeeting?: boolean;
   site_name?: string;
   user_name?: string;
   appointment_type_name?: string;

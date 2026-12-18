@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "test": "node --test src/main.lifecycle.test.mjs src/vite.config.test.mjs",
+    "test": "node --test src/main.lifecycle.test.mjs src/vite.config.test.mjs src/lib/route-link.test.mjs",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
